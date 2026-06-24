@@ -1,0 +1,108 @@
+# Two independent Ollama pods so the fast model serves as soon as it's ready,
+# without waiting for the larger model to finish pulling.
+#   ollama-fast   -> qwen2.5:1.5b  (~1GB, ready in ~1 min)
+#   ollama-strong -> mistral:7b    (~4.1GB, ready later)
+# Each pod's readiness gates on its own model only.
+# ---------------- FAST (Qwen) ----------------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ollama-fast-models, namespace: hr-hub}
+spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: 8Gi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ollama-fast, namespace: hr-hub}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ollama-fast}}
+  strategy: {type: Recreate}
+  template:
+    metadata: {labels: {app: ollama-fast}}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              ollama serve &
+              sleep 8
+              ollama pull "$OLLAMA_MODEL" || true
+              # warm the model into memory so the first user request isn't a cold load
+              (ollama run "$OLLAMA_MODEL" "hi" >/dev/null 2>&1 || true)
+              wait
+          env:
+            - {name: OLLAMA_MODEL, value: "qwen2.5:1.5b"}
+            - {name: OLLAMA_HOST, value: "0.0.0.0"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "-1"}
+          ports: [{containerPort: 11434}]
+          readinessProbe:
+            exec: {command: ["/bin/sh", "-c", "ollama list | grep -q \"$OLLAMA_MODEL\""]}
+            initialDelaySeconds: 12
+            periodSeconds: 12
+            failureThreshold: 60
+          volumeMounts: [{name: models, mountPath: /root/.ollama}]
+          resources:
+            requests: {cpu: "500m", memory: "2Gi"}
+            limits: {cpu: "3", memory: "4Gi"}
+      volumes:
+        - {name: models, persistentVolumeClaim: {claimName: ollama-fast-models}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ollama-fast, namespace: hr-hub}
+spec:
+  selector: {app: ollama-fast}
+  ports: [{port: 11434, targetPort: 11434}]
+# ---------------- STRONG (Mistral) ----------------
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ollama-strong-models, namespace: hr-hub}
+spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: 15Gi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ollama-strong, namespace: hr-hub}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ollama-strong}}
+  strategy: {type: Recreate}
+  template:
+    metadata: {labels: {app: ollama-strong}}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              ollama serve &
+              sleep 8
+              ollama pull "$OLLAMA_MODEL" || true
+              # warm the model into memory so the first user request isn't a cold load
+              (ollama run "$OLLAMA_MODEL" "hi" >/dev/null 2>&1 || true)
+              wait
+          env:
+            - {name: OLLAMA_MODEL, value: "mistral:7b"}
+            - {name: OLLAMA_HOST, value: "0.0.0.0"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "-1"}
+          ports: [{containerPort: 11434}]
+          readinessProbe:
+            exec: {command: ["/bin/sh", "-c", "ollama list | grep -q \"$OLLAMA_MODEL\""]}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 90
+          volumeMounts: [{name: models, mountPath: /root/.ollama}]
+          resources:
+            requests: {cpu: "1", memory: "4Gi"}
+            limits: {cpu: "6", memory: "10Gi"}
+      volumes:
+        - {name: models, persistentVolumeClaim: {claimName: ollama-strong-models}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ollama-strong, namespace: hr-hub}
+spec:
+  selector: {app: ollama-strong}
+  ports: [{port: 11434, targetPort: 11434}]

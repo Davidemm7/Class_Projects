@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Sign in · Smart HR &amp; Onboarding Hub</title>
+<style>
+  :root{ --green:#1a9c6b; --green-dk:#15805a; --bg:#f3f7f5; --card:#ffffff;
+    --line:#e3eae6; --text:#1f2a26; --muted:#6b7a74; }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex;align-items:center;justify-content:center}
+  .card{width:360px;max-width:92vw;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:30px 28px 26px;box-shadow:0 12px 40px rgba(26,156,107,.10)}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:4px}
+  .brand svg{display:block}
+  .brand .name{font-size:18px;font-weight:700;letter-spacing:-.01em}
+  .brand .name span{color:var(--green)}
+  .sub{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 22px}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+  input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+    font-size:15px;background:#fbfdfc;margin-bottom:14px}
+  input:focus{outline:none;border-color:var(--green)}
+  button{width:100%;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:600;
+    color:#fff;background:var(--green);cursor:pointer}
+  button:hover{background:var(--green-dk)}
+  button:disabled{opacity:.6;cursor:progress}
+  .err{color:#b3261e;font-size:13px;min-height:18px;margin-top:12px;text-align:center}
+  .hint{margin-top:16px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.6}
+</style>
+</head>
+<body>
+  <form class="card" id="f">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#1a9c6b"/>
+        <path d="M11 13c0-1.1.9-2 2-2h11c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2h-7l-4 4v-4h-0c-1.1 0-2-.9-2-2v-8z" fill="#fff" opacity=".95"/>
+        <path d="M27 18h2.5c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5H29v3l-3-3h-3.5" stroke="#bff0db" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="name">Smart<span>HR</span></span>
+    </div>
+    <div class="sub">Onboarding Hub · sign in to continue</div>
+
+    <label for="u">Username</label>
+    <input id="u" type="text" placeholder="e.g. alice" autocomplete="username" autofocus/>
+    <label for="p">Password</label>
+    <input id="p" type="password" placeholder="••••••••" autocomplete="current-password"/>
+    <button id="b" type="submit">Sign in</button>
+    <div class="err" id="err"></div>
+    <div class="hint">Demo: alice / alice123 · bob / bob123 · hr / hr123</div>
+  </form>
+<script>
+  const f=document.getElementById('f'),b=document.getElementById('b'),err=document.getElementById('err');
+  f.addEventListener('submit', async (e)=>{
+    e.preventDefault(); err.textContent='';
+    const username=document.getElementById('u').value.trim();
+    const password=document.getElementById('p').value;
+    if(!username||!password){ err.textContent='Enter username and password.'; return; }
+    b.disabled=true; b.textContent='Signing in…';
+    try{
+      const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username,password})});
+      if(!r.ok){ err.textContent=r.status===401?'Invalid username or password.':'Sign-in failed ('+r.status+').';
+        b.disabled=false; b.textContent='Sign in'; return; }
+      const d=await r.json();
+      sessionStorage.setItem('shh_token', d.access_token);
+      sessionStorage.setItem('shh_name', username);
+      sessionStorage.setItem('shh_role', d.role);
+      window.location.href='/ui/index.html';
+    }catch(_){ err.textContent='Network error.'; b.disabled=false; b.textContent='Sign in'; }
+  });
+</script>
+</body>
+</html>

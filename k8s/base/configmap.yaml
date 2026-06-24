@@ -1,0 +1,11 @@
+# Common, environment-agnostic config. Overlays patch in LLM + embeddings keys.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hr-hub-config
+  namespace: hr-hub
+data:
+  SHH_USE_LANGGRAPH: "true"
+  SHH_QDRANT_URL: "http://qdrant:6333"
+  SHH_OBJECTSTORE_BACKEND: "minio"
+  SHH_OBJECTSTORE_ENDPOINT: "minio:9000"

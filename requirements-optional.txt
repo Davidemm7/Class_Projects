@@ -1,0 +1,11 @@
+# Production backends. Install to switch fallbacks for real services.
+# Layer 6 embeddings (BGE-M3):
+sentence-transformers>=3.0
+# Layer 8 vector store:
+qdrant-client>=1.9
+# Layer 5 orchestration:
+langgraph>=0.2
+# Layer 8 object storage:
+minio>=7.2
+# Layer 7 Postgres driver:
+psycopg[binary]>=3.1

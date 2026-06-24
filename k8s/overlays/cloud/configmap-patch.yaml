@@ -1,0 +1,9 @@
+# Production: vLLM on GPU + bge-m3 embeddings.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: hr-hub-config, namespace: hr-hub}
+data:
+  SHH_ENVIRONMENT: "prod"
+  SHH_LLM_BASE_URL: "http://vllm:8000/v1"
+  SHH_LLM_MODEL: "mistralai/Mistral-7B-Instruct-v0.3"
+  SHH_EMBEDDINGS_BACKEND: "bge"

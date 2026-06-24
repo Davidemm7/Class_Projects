@@ -1,0 +1,8 @@
+# Layer 10 — scrape the API /metrics endpoint.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: hr-hub-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]

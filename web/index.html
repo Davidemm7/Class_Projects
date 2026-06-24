@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Smart HR &amp; Onboarding Hub</title>
+<link rel="stylesheet" href="/ui/styles.css"/>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#1a9c6b"/>
+        <path d="M11 13c0-1.1.9-2 2-2h11c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2h-7l-4 4v-4c-1.1 0-2-.9-2-2v-8z" fill="#fff" opacity=".95"/>
+      </svg>
+      <span class="brand-name">Smart<span>HR</span></span>
+    </div>
+    <button id="newchat" class="newchat">+ New chat</button>
+    <input id="search" class="search" type="search" placeholder="Search messages…" autocomplete="off"/>
+    <div id="list" class="convlist"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg width="22" height="22" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#1a9c6b"/>
+          <path d="M11 13c0-1.1.9-2 2-2h11c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2h-7l-4 4v-4c-1.1 0-2-.9-2-2v-8z" fill="#fff" opacity=".95"/>
+        </svg>
+        <span class="brand-name small">Smart<span>HR</span> &amp; Onboarding Hub</span>
+      </div>
+      <div class="topbar-user">
+        <button id="adddoc" class="btn-ghost" style="display:none">+ Add document</button>
+        <span class="connected">Connected as <b id="who">—</b><span id="rolechip" class="rolechip"></span></span>
+        <button id="signout" class="btn-out">Sign out</button>
+      </div>
+    </header>
+
+    <!-- HR-only document upload panel -->
+    <section id="uploadpanel" class="uploadpanel" style="display:none">
+      <div class="up-row">
+        <input id="file" type="file" accept=".txt,.md,.markdown,.csv,.tsv,.json,.pdf,.docx,.xlsx,.xlsm"/>
+        <input id="upver" class="up-small" type="text" value="v1" title="version"/>
+        <select id="uploc" class="up-small" title="locale"><option value="en">en</option><option value="pl">pl</option></select>
+        <button id="uploadbtn" class="btn-green">Upload &amp; ingest</button>
+        <button id="uploadclose" class="btn-ghost">Close</button>
+      </div>
+      <div id="upstatus" class="up-status"></div>
+      <div id="upprogress" class="up-progress"><div id="upprogressbar" class="up-progress-bar"></div></div>
+      <div id="uppreview" class="up-preview">
+        <div class="up-preview-head">
+          <span id="uppreviewhead">Document content</span>
+          <button id="uppreviewclose" class="up-preview-close" title="Close preview">×</button>
+        </div>
+        <pre id="uppreviewtext"></pre>
+      </div>
+    </section>
+
+    <div id="log" class="log"><div id="loginner" class="log-inner"></div></div>
+    <form id="composer" class="composer">
+      <input id="q" autocomplete="off" placeholder="Ask about HR policies, onboarding, or your leave…"/>
+      <button type="submit">Send</button>
+    </form>
+  </main>
+</div>
+<script src="/ui/app.js"></script>
+</body>
+</html>

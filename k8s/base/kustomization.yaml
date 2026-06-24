@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hr-hub
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - qdrant.yaml
+  - minio.yaml
+  - monitoring.yaml
+  - api-deployment.yaml
+  - api-service.yaml

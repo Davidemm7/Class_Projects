@@ -1,0 +1,18 @@
+# Point the API at the two local Ollama pods (fast + strong) and enable routing.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: hr-hub-config, namespace: hr-hub}
+data:
+  SHH_ENVIRONMENT: "dev"
+  SHH_LLM_ROUTER_ENABLED: "true"
+  SHH_LLM_MODEL_FAST: "qwen2.5:1.5b"
+  SHH_LLM_MODEL_STRONG: "mistral:7b"
+  SHH_LLM_MODEL: "qwen2.5:1.5b"
+  SHH_LLM_BASE_URL_FAST: "http://ollama-fast:11434/v1"
+  SHH_LLM_BASE_URL_STRONG: "http://ollama-strong:11434/v1"
+  SHH_LLM_BASE_URL: "http://ollama-fast:11434/v1"
+  SHH_LLM_TIMEOUT_SECONDS: "120"
+  SHH_LLM_STRONG_TIMEOUT_SECONDS: "240"
+  SHH_EMBEDDINGS_BACKEND: "fastembed"
+  SHH_EMBEDDINGS_MODEL: "BAAI/bge-small-en-v1.5"
+  # SHH_CONFIDENCE_THRESHOLD unset -> uses the backend recommended (~0.55); tune as needed

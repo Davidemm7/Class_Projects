@@ -1,0 +1,22 @@
+# Local vLLM override — use INSTEAD of Ollama when you have an NVIDIA GPU
+# + the NVIDIA Container Toolkit installed.
+#   HF_TOKEN=hf_xxx docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+# (vLLM is GPU-oriented; on a CPU-only machine keep the default Ollama setup.)
+services:
+  api:
+    environment:
+      SHH_LLM_BASE_URL: http://vllm:8000/v1
+      SHH_LLM_MODEL: mistralai/Mistral-7B-Instruct-v0.3
+    depends_on: [postgres, qdrant, minio, vllm]
+
+  vllm:
+    image: vllm/vllm-openai:latest
+    command: ["--model", "mistralai/Mistral-7B-Instruct-v0.3", "--max-model-len", "8192"]
+    ports: ["8001:8000"]
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, count: 1, capabilities: ["gpu"]}

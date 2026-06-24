@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hr-hub-api
+  namespace: hr-hub
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: hr-hub-api}
+  template:
+    metadata:
+      labels: {app: hr-hub-api}
+    spec:
+      containers:
+        - name: api
+          image: registry.example.eu/hr-hub:1.0.0
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: hr-hub-config}
+            - secretRef: {name: hr-hub-secrets}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            initialDelaySeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            initialDelaySeconds: 15
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}

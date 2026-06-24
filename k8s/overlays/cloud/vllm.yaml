@@ -1,0 +1,42 @@
+# Layer 6 — vLLM inference server (OPTIONAL, requires a GPU node).
+# Schedules onto the GPU pool; the API talks to it via http://vllm:8000/v1.
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  namespace: hr-hub
+spec:
+  selector: {app: vllm}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: hr-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vllm}
+  template:
+    metadata:
+      labels: {app: vllm}
+    spec:
+      # Schedule only on GPU nodes (label your GPU pool accordingly).
+      nodeSelector:
+        gpu: "true"
+      tolerations:
+        - {key: "nvidia.com/gpu", operator: "Exists", effect: "NoSchedule"}
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:latest
+          args: ["--model", "mistralai/Mistral-7B-Instruct-v0.3", "--max-model-len", "8192"]
+          # For gated models (Mistral) a HuggingFace token is required.
+          # Use an open model (e.g. Qwen/Qwen2.5-7B-Instruct) to avoid this.
+          env:
+            - name: HUGGING_FACE_HUB_TOKEN
+              valueFrom: {secretKeyRef: {name: hr-hub-secrets, key: HF_TOKEN, optional: true}}
+          ports: [{containerPort: 8000}]
+          resources:
+            limits:
+              nvidia.com/gpu: 1

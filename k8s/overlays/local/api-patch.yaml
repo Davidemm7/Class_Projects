@@ -1,0 +1,22 @@
+# Local-only API patch:
+#  - use the locally-built image (no registry pull)
+#  - single replica (less first-boot DB contention on a laptop)
+#  - init container that waits for Postgres DNS + port before the API starts,
+#    so the API never races kube-dns / Postgres on a cold cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: hr-hub-api, namespace: hr-hub}
+spec:
+  replicas: 1
+  template:
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - 'until nc -z postgres 5432; do echo "waiting for postgres..."; sleep 2; done; echo "postgres reachable"'
+      containers:
+        - name: api
+          imagePullPolicy: IfNotPresent
